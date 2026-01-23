@@ -1,4 +1,9 @@
 import argparse
+from typing import Literal
+
+from .api import fetch_trending_repos
+
+Duration = Literal["day", "week", "month", "year"]
 
 
 def parse_args() -> argparse.Namespace:
@@ -25,12 +30,27 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    duration: Duration = args.duration
+    limit: int = args.limit
 
-    # For now, just confirm we parsed correctly.
-    print(f"Duration: {args.duration}")
-    print(f"Limit: {args.limit}")
-    print("GitHub Trending CLI stub – API integration coming next.")
+    try:
+        repos = fetch_trending_repos(duration=duration, limit=limit)
+    except Exception as exc:
 
+        print(f"Error fetching trending repositories: {exc}")
+        return
 
-if __name__ == "__main__":
-    main()
+    if not repos:
+        print("No repositories found for the selected duration.")
+        return
+
+    for idx, repo in enumerate(repos, start=1):
+        full_name = repo.get("full_name", "unknown")
+        stars = repo.get("stargazers_count", 0)
+        language = repo.get("language", "Unknown")
+        description = repo.get("description") or ""
+
+        print(f"{idx}. {full_name} ({stars}★) [{language}]")
+        if description:
+            print(f"   {description}")
+        print()
