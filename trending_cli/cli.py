@@ -1,7 +1,7 @@
 import argparse
 from typing import Literal
 
-from .api import fetch_trending_repos
+from .api import fetch_trending_repos, GitHubAPIError
 
 Duration = Literal["day", "week", "month", "year"]
 
@@ -35,9 +35,8 @@ def main() -> None:
 
     try:
         repos = fetch_trending_repos(duration=duration, limit=limit)
-    except Exception as exc:
-
-        print(f"Error fetching trending repositories: {exc}")
+    except GitHubAPIError as exc:
+        print(f"Error: {exc}")
         return
 
     if not repos:
