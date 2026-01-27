@@ -2,6 +2,7 @@ import argparse
 from typing import Literal
 
 from .api import fetch_trending_repos, GitHubAPIError
+from .utils import format_repo_line, format_description
 
 Duration = Literal["day", "week", "month", "year"]
 
@@ -42,6 +43,9 @@ def main() -> None:
     if not repos:
         print("No repositories found for the selected duration.")
         return
+
+    print(f"Trending GitHub repositories (duration = {duration}, limit = {limit})")
+    print("-" * 80)
 
     for idx, repo in enumerate(repos, start=1):
         full_name = repo.get("full_name", "unknown")
